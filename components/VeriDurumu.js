@@ -1,0 +1,2 @@
+import { Yazi, Yukleniyor, Kart } from './UI';
+export default function VeriDurumu({ loading, error }) { if (loading) return <Yukleniyor/>; if (error) return <Kart><Yazi>Veriler yüklenemedi. İnternet bağlantısını ve Firestore erişim kurallarını kontrol edin.</Yazi></Kart>; return null; }

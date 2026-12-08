@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { haversine, yerelTarih, sureFormatla, hizHesapla, toplamHesapla } from '../utils/calculations.js';
+import { activityValues } from '../utils/activity.js';
+import { kazanilabilirRozetler } from '../constants/badges.js';
+test('GPS mesafesi metre cinsindedir',()=>{assert.equal(haversine({latitude:0,longitude:0},{latitude:0,longitude:0}),0);assert.ok(Math.abs(haversine({latitude:0,longitude:0},{latitude:0,longitude:1})-111195)<1);});
+test('Süre ve hız birimleri',()=>{assert.equal(sureFormatla(3661),'01:01:01');assert.equal(hizHesapla(5,1800),10);assert.equal(hizHesapla(5,0),0);assert.equal(yerelTarih(new Date(2026,11,8)),'2026-12-08');});
+test('Manuel kayıt doğrulaması ve bisiklet adımı',()=>{const input={type:'Bisiklet',steps:500,duration:1800,distance:'5,5',date:'2026-12-08'};const value=activityValues(input);assert.equal(value.steps,0);assert.equal(value.distance,5.5);assert.equal(value.speed,11);for(const bad of [{steps:-1},{duration:0},{distance:'abc'},{date:'2026-02-30'},{type:'X'}])assert.throws(()=>activityValues({...input,...bad}));});
+test('Günlük toplam ve saklanan hedefle rozet kazanımı',()=>{const activities=[{date:'2026-12-08',steps:3000,distance:2,goalAtSave:8000},{date:'2026-12-08',steps:5000,distance:3,goalAtSave:8000}];assert.equal(toplamHesapla(activities).steps,8000);assert.deepEqual(kazanilabilirRozetler(activities).map(b=>b.id),['first_activity','daily_goal','distance_5km']);});
+test('Seri rozetinde yinelenen gün ve yıl geçişi',()=>{const dates=['2026-12-30','2026-12-30','2026-12-31','2027-01-01'];assert.ok(kazanilabilirRozetler(dates.map(date=>({date}))).some(b=>b.id==='streak_3'));assert.ok(!kazanilabilirRozetler([{date:'2026-12-30'},{date:'2027-01-01'}]).some(b=>b.id==='streak_3'));});

@@ -1,0 +1,2 @@
+import { Kart, Yazi } from './UI';
+export default function RotaHaritasi({ route = [] }) { return <Kart><Yazi bold>GPS rotası · {route.length} nokta</Yazi><Yazi>Canlı harita Android ve iOS uygulamasında gösterilir.</Yazi></Kart>; }
